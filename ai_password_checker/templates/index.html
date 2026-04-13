@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Password Strength Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f8fafc;
+            --primary: #3b82f6;
+            --weak: #ef4444;
+            --medium: #f59e0b;
+            --strong: #10b981;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-image: radial-gradient(circle at 50% 0%, #1e3a8a 0%, transparent 60%);
+        }
+        .container {
+            background-color: var(--surface);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        h1 {
+            margin-top: 0;
+            font-weight: 800;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        p.subtitle {
+            color: #94a3b8;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        input[type="password"], input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            padding-right: 3rem;
+            background: #0f172a;
+            border: 2px solid #334155;
+            color: white;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+            font-family: 'Inter', monospace;
+        }
+        input:focus {
+            border-color: var(--primary);
+        }
+        .eye-icon {
+            position: absolute;
+            right: 1rem;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: color 0.3s;
+        }
+        .eye-icon:hover {
+            color: white;
+        }
+        /* New Button Styling */
+        .analyze-btn {
+            margin-top: 1.5rem;
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .analyze-btn:hover {
+            background-color: #2563eb;
+        }
+        .strength-indicator {
+            height: 8px;
+            border-radius: 4px;
+            background: #334155;
+            margin-top: 1.5rem;
+            overflow: hidden;
+        }
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s ease;
+        }
+        .results {
+            margin-top: 2rem;
+            text-align: left;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .results.active {
+            opacity: 1;
+        }
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.03);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        .metric span.label {
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+        .metric span.value {
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .badge.pwned { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .badge.safe { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>AI Password Analyzer</h1>
+    <p class="subtitle">Secure, Real-time Analysis powered by Random Forest, Shannon Entropy & HaveIBeenPwned</p>
+
+    <div class="input-group">
+        <input type="password" id="pwdInput" placeholder="Type a password to analyze..." autocomplete="off">
+        <!-- SVG Eye Icon -->
+        <svg class="eye-icon" id="toggleEye" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+    </div>
+    
+    <button class="analyze-btn" id="analyzeBtn">Evaluate Password</button>
+    
+    <div class="strength-indicator">
+        <div class="strength-bar" id="strengthBar"></div>
+    </div>
+
+    <div class="results" id="resultsBox">
+        <div class="metric">
+            <span class="label">AI Model Verdict</span>
+            <span class="value" id="aiStrength">-</span>
+        </div>
+        <div class="metric">
+            <span class="label">Shannon Entropy</span>
+            <span class="value" id="entropyVal">-</span>
+        </div>
+        <div class="metric">
+            <span class="label">Dark Web Breaches</span>
+            <span class="value" id="pwnedVal">-</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const input = document.getElementById('pwdInput');
+    const toggleEye = document.getElementById('toggleEye');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    
+    const resultsBox = document.getElementById('resultsBox');
+    const aiStrength = document.getElementById('aiStrength');
+    const entropyVal = document.getElementById('entropyVal');
+    const pwnedVal = document.getElementById('pwnedVal');
+    const strengthBar = document.getElementById('strengthBar');
+
+    // 1. Toggle Password Visibility (The Eye Icon)
+    toggleEye.addEventListener('click', () => {
+        if (input.type === 'password') {
+            input.type = 'text';
+            toggleEye.style.color = 'white'; // Highlight icon when active
+        } else {
+            input.type = 'password';
+            toggleEye.style.color = '#94a3b8'; // Dim icon when inactive
+        }
+    });
+
+    // 2. Click Enter to Analyze
+    input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            fetchAIAnalysis(input.value);
+        }
+    });
+    
+    // 3. Click Button to Analyze
+    analyzeBtn.addEventListener('click', () => {
+        fetchAIAnalysis(input.value);
+    });
+
+    // Real-time Check as user types
+    let timeout = null;
+    input.addEventListener('input', (e) => {
+        clearTimeout(timeout);
+        const val = e.target.value;
+        
+        if (!val) {
+            resultsBox.classList.remove('active');
+            strengthBar.style.width = '0%';
+            return;
+        }
+
+        timeout = setTimeout(() => {
+            fetchAIAnalysis(val);
+        }, 500); // Waits half a second after they stop typing
+    });
+
+    async function fetchAIAnalysis(pwd) {
+        if (!pwd) return;
+        
+        try {
+            const res = await fetch('/api/evaluate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pwd })
+            });
+            const data = await res.json();
+            
+            // Show alert popup if there's an error (like model not trained)
+            if (!res.ok || data.error) {
+                alert("AI Error:\n" + (data.error || "Unknown Error. Make sure you trained the AI model!"));
+                return;
+            }
+
+            resultsBox.classList.add('active');
+            
+            // Populate results
+            let strengthText = data.ai_strength;
+            aiStrength.innerText = strengthText;
+            entropyVal.innerText = data.entropy + " bits";
+            
+            if (data.pwned_count > 0) {
+                pwnedVal.innerHTML = `<span class="badge pwned">Pwned ${data.pwned_count.toLocaleString()} times</span>`;
+            } else {
+                pwnedVal.innerHTML = `<span class="badge safe">Safe (0 Breaches)</span>`;
+            }
+
+            // Animate progress bar
+            if (strengthText.includes("Weak")) {
+                strengthBar.style.width = '25%';
+                strengthBar.style.backgroundColor = 'var(--weak)';
+                aiStrength.style.color = 'var(--weak)';
+            } else if (strengthText.includes("Medium")) {
+                strengthBar.style.width = '60%';
+                strengthBar.style.backgroundColor = 'var(--medium)';
+                aiStrength.style.color = 'var(--medium)';
+            } else if (strengthText.includes("Strong")) {
+                strengthBar.style.width = '100%';
+                strengthBar.style.backgroundColor = 'var(--strong)';
+                aiStrength.style.color = 'var(--strong)';
+            }
+            
+        } catch (err) {
+            console.error("API Error", err);
+            alert("Could not connect to the server. Is it running in the terminal?");
+        }
+    }
+</script>
+
+</body>
+</html>

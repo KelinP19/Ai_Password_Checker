@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Password Checker</title>
+    <!-- Google Fonts for modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="background-elements">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+    
+    <main class="container glass-panel">
+        <header>
+            <div class="logo-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h1>AI Password Check</h1>
+            <p>Our machine-learning based algorithm evaluates millions of breached patterns to estimate your password's entropy and resilience.</p>
+        </header>
+
+        <div class="input-section">
+            <div class="input-wrapper">
+                <i class="fa-solid fa-lock input-icon"></i>
+                <input type="password" id="passwordInput" placeholder="Enter your password..." autocomplete="off">
+                <button type="button" id="toggleVisibility" aria-label="Toggle Password Visibility">
+                    <i class="fa-regular fa-eye"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="results-section hidden" id="resultsSection">
+            <div class="strength-meter">
+                <div class="meter-bar" id="meterBar"></div>
+            </div>
+            
+            <div class="status-box">
+                <h2 id="strengthLabel">Very Weak</h2>
+                <p id="timeToCrack">Time to crack: <span>Instant</span></p>
+                <p id="guessesLabel" style="font-size: 0.8rem; opacity: 0.7; margin-top: 5px;">Estimated guesses: <span>0</span></p>
+            </div>
+
+            <div class="feedback-box hidden" id="feedbackBox">
+                <div class="warning" id="warningBox">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span id="warningText"></span>
+                </div>
+                <ul class="suggestions" id="suggestionsList">
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
